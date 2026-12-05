@@ -1,0 +1,40 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdSlot from '../components/AdSlot.astro';
+---
+
+<Layout
+  title="小满 - 券商、软件与开户费用科普"
+  description="一家一家讲清券商、交易软件和开户费用：券商介绍、软件介绍、业务指南、费用科普，每页只讲可核实的事实。"
+>
+  <h1>小满</h1>
+  <p class="lede">券商、软件与开户费用，一家一家讲清楚。不荐股，不报行情，只做开户这件事的科普。</p>
+
+  <div class="cards">
+    <a class="card" href="/brokers/zhongxin/">
+      <div class="card-title">券商介绍</div>
+      <div class="card-desc">每家券商一页：硬事实、特色、短板、适合谁，不抄官网文案。</div>
+    </a>
+    <a class="card" href="/software/tonghuashun/">
+      <div class="card-title">软件介绍</div>
+      <div class="card-desc">同花顺、通达信、券商 APP、量化工具，讲清它们和开户的关系。</div>
+    </a>
+    <a class="card" href="/guide/mianwu/">
+      <div class="card-title">业务指南</div>
+      <div class="card-desc">两融、期权、可转债、科创板、北交所、港股通的开通条件与流程。</div>
+    </a>
+    <a class="card" href="/guide/mianwu/">
+      <div class="card-title">费用科普</div>
+      <div class="card-desc">什么是免五、全佣和净佣、规费构成，把手续费这笔账算明白。</div>
+    </a>
+  </div>
+
+  <h2>先看这几页</h2>
+  <ul>
+    <li><a href="/brokers/zhongxin/">中信证券怎么样：事实卡、特色与短板</a></li>
+    <li><a href="/software/tonghuashun/">同花顺开户的佣金是谁收的</a></li>
+    <li><a href="/guide/mianwu/">什么是免五：佣金最低 5 元是怎么回事</a></li>
+  </ul>
+
+  <AdSlot />
+</Layout>

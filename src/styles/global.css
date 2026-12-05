@@ -1,0 +1,97 @@
+/* 小满 · 全站样式（自托管，零外部资源） */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+  color: #1f2430;
+  background: #fafafa;
+  line-height: 1.7;
+  font-size: 16px;
+}
+a { color: #1668b4; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+
+/* 页眉 */
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+}
+.site-header .wrap {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 8px 20px; padding-top: 12px; padding-bottom: 12px;
+}
+.brand { font-size: 20px; font-weight: 700; color: #1f2430; }
+.brand:hover { text-decoration: none; }
+.main-nav { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; }
+.main-nav a { color: #374151; }
+
+/* 主体 */
+main { padding: 24px 0 40px; }
+h1 { font-size: 26px; line-height: 1.4; margin: 0 0 12px; }
+h2 { font-size: 20px; margin: 28px 0 10px; padding-bottom: 4px; border-bottom: 2px solid #eef0f3; }
+h3 { font-size: 17px; margin: 20px 0 6px; }
+p { margin: 8px 0; }
+ul, ol { margin: 8px 0; padding-left: 22px; }
+.lede { font-size: 17px; color: #4b5563; }
+.muted { color: #6b7280; font-size: 14px; }
+
+/* 卡片导航 */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+.card {
+  display: block; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+  padding: 16px; color: #1f2430;
+}
+.card:hover { text-decoration: none; border-color: #1668b4; }
+.card .card-title { font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+.card .card-desc { color: #6b7280; font-size: 14px; }
+
+/* 硬事实卡 */
+.fact-card {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+  padding: 8px 16px; margin: 16px 0;
+}
+.fact-card dl { display: grid; grid-template-columns: 96px 1fr; row-gap: 6px; margin: 8px 0; }
+.fact-card dt { color: #6b7280; }
+.fact-card dd { margin: 0; }
+
+/* 重点提示框 */
+.key-point {
+  background: #eef6ff; border: 1px solid #bcd8f5; border-radius: 8px;
+  padding: 12px 16px; margin: 16px 0;
+}
+.key-point strong { color: #0f4c81; }
+
+/* 广告位（全站统一组件） */
+.ad-slot {
+  margin: 32px 0 8px; padding: 16px; text-align: center;
+  background: #fff8e6; border: 1px solid #f0d48a; border-radius: 8px;
+}
+.ad-slot a { font-size: 17px; font-weight: 700; color: #92580a; }
+.ad-slot .ad-note { display: block; margin-top: 2px; font-size: 12px; color: #a3874f; font-weight: 400; }
+
+/* 表格 */
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; background: #fff; font-size: 14px; }
+th, td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; white-space: nowrap; }
+th { background: #f3f4f6; font-weight: 600; }
+
+/* 微信入口占位 */
+.wechat-box {
+  margin: 20px 0; padding: 24px 16px; text-align: center;
+  background: #fff; border: 1px dashed #9ca3af; border-radius: 8px; color: #6b7280;
+}
+
+/* 页脚 */
+.site-footer {
+  border-top: 1px solid #e5e7eb; background: #fff;
+  padding: 20px 0 28px; font-size: 13px; color: #6b7280;
+}
+.site-footer p { margin: 4px 0; }
+
+@media (max-width: 480px) {
+  h1 { font-size: 22px; }
+  .fact-card dl { grid-template-columns: 84px 1fr; }
+}

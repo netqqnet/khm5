@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{title}</title>
+<meta name="description" content={description}>
+{noindex && <meta name="robots" content="noindex">}
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">小满</a>
+    <nav class="main-nav">
+      <a href="/brokers/zhongxin/">券商介绍</a>
+      <a href="/software/tonghuashun/">软件介绍</a>
+      <a href="/guide/mianwu/">费用科普</a>
+      <a href="/landing/">费率表</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <slot />
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>本站为独立科普站，所介绍的券商与软件与本站无隶属关系，内容来自公开资料，不构成投资建议。</p>
+    <!-- 备案号待补：备案完成后在此处填入真实备案号 -->
+    <p>© 2026 小满</p>
+  </div>
+</footer>
+</body>
+</html>
