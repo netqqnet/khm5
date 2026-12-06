@@ -1,6 +1,12 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import AdSlot from '../components/AdSlot.astro';
+
+// 券商区块：从 brokers 内容集合动态生成，新券商入集合后首页自动出现。
+const brokers = (await getCollection('brokers')).sort(
+  (a, b) => a.data.order - b.data.order
+);
 ---
 
 <Layout
@@ -11,7 +17,7 @@ import AdSlot from '../components/AdSlot.astro';
   <p class="lede">券商、软件与开户费用，一家一家讲清楚。不荐股，不报行情，只做开户这件事的科普。</p>
 
   <div class="cards">
-    <a class="card" href="/brokers/zhongxin/">
+    <a class="card" href="/brokers/">
       <div class="card-title">券商介绍</div>
       <div class="card-desc">每家券商一页：硬事实、特色、短板、适合谁，不抄官网文案。</div>
     </a>
@@ -28,6 +34,17 @@ import AdSlot from '../components/AdSlot.astro';
       <div class="card-desc">什么是免五、全佣和净佣、规费构成，把手续费这笔账算明白。</div>
     </a>
   </div>
+
+  <h2>券商介绍</h2>
+  <div class="cards">
+    {brokers.map((b) => (
+      <a class="card" href={`/brokers/${b.id}/`}>
+        <div class="card-title">{b.data.name}</div>
+        <div class="card-desc">{b.data.tagline}</div>
+      </a>
+    ))}
+  </div>
+  <p><a href="/brokers/">查看全部券商 →</a></p>
 
   <h2>先看这几页</h2>
   <ul>
