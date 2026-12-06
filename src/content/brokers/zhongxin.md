@@ -4,6 +4,10 @@ title: 中信证券怎么样 - 小满
 description: 中信证券介绍：成立与上市情况、分类评级、业务特色、短板与适合人群，只写可公开核实的事实。
 order: 1
 tagline: 一句话定位：业务条线最齐全的行业龙头，适合看重平台体量和业务覆盖的人，代价是普通散户在这里很难成为「重点客户」。
+website: https://www.citics.com
+app_name: 信e投
+app_ios: https://apps.apple.com/cn/app/id1101673632
+app_android: https://www.citics.com
 facts:
   - label: 成立
     value: 1995 年，总部位于深圳

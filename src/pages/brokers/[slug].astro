@@ -31,6 +31,12 @@ const d = entry.data;
     </dl>
   </div>
 
+  <h2>官网与 App 下载</h2>
+  <ul>
+    <li>官网：<a href={d.website} target="_blank" rel="noopener nofollow">{d.website}</a></li>
+    <li>官方 App「{d.app_name}」下载：<a href={d.app_ios} target="_blank" rel="noopener nofollow">iOS（App Store）</a> · <a href={d.app_android} target="_blank" rel="noopener nofollow">Android（官网下载入口）</a></li>
+  </ul>
+
   <h2>特色三点</h2>
   {d.features.map((f, i) => (
     <Fragment>

@@ -11,6 +11,10 @@ const brokers = defineCollection({
     description: z.string(), // meta description
     order: z.number().default(99), // 总览页排序
     tagline: z.string(), // 一句话定位
+    website: z.string().url(), // 官网地址
+    app_name: z.string(), // 官方 App 名称
+    app_ios: z.string().url(), // iOS 下载链接（App Store）
+    app_android: z.string().url(), // Android 官方下载链接（官网下载入口）
     facts: z.array(
       z.object({ label: z.string(), value: z.string() })
     ), // 硬事实卡：成立/上市/分类评级/规模/业务范围
