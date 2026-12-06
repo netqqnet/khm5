@@ -18,6 +18,15 @@ const { title, description, noindex = false } = Astro.props;
 <title>{title}</title>
 <meta name="description" content={description}>
 <meta name="google-site-verification" content="Xu-mCkRNohbAAXAWoOJorvDLATasgBz0leh__xKN1DU" />
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-MFF86BC1LG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-MFF86BC1LG');
+</script>
 {noindex && <meta name="robots" content="noindex">}
 </head>
 <body>
