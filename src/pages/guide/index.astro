@@ -1,0 +1,43 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+---
+
+<Layout
+  title="费用科普：佣金、规费、印花税，一页一页算明白 - 小满"
+  description="开户费用科普入口：什么是免五、全佣和净佣的区别、手续费五项构成、印花税与过户费的规则、开户完整流程，再加一个能自己动手算的佣金计算器。每页的费率都标出处与时点。"
+>
+  <h1>费用科普</h1>
+  <p class="lede">手续费这笔账，拆开就是五项钱：佣金、经手费、证管费、过户费、印花税。下面每一页讲清一块，费率全部标出处与执行日期；想直接算自己的数，用计算器。</p>
+
+  <div class="cards">
+    <a class="card" href="/tools/yongjin-jisuanqi/">
+      <div class="card-title">佣金计算器</div>
+      <div class="card-desc">填金额和费率，全佣/净佣可切换、免五可开关，当场算清一轮买卖的总手续费和回本涨幅。</div>
+    </a>
+    <a class="card" href="/guide/mianwu/">
+      <div class="card-title">什么是免五</div>
+      <div class="card-desc">免五免的是佣金单笔最低 5 元，不是免印花税。先把这个最常见的误会拆掉。</div>
+    </a>
+    <a class="card" href="/guide/quanyong-jingyong/">
+      <div class="card-title">全佣和净佣的区别</div>
+      <div class="card-desc">同样是万 0.8，一个实付万 0.8，一个实付万 1.341。差在规费包不包在报价里。</div>
+    </a>
+    <a class="card" href="/guide/shouxufei-goucheng/">
+      <div class="card-title">手续费有哪几块</div>
+      <div class="card-desc">五项费用逐项拆：费率、谁收、能不能谈、出处文件号，再对着交割单逐行验。</div>
+    </a>
+    <a class="card" href="/guide/yinhuashui-guohufei/">
+      <div class="card-title">印花税与过户费</div>
+      <div class="card-desc">印花税万 5 只在卖出收，过户费万 0.1 双边收；ETF 两样都免。一张表对照四个品种。</div>
+    </a>
+    <a class="card" href="/guide/kaihu-liucheng/">
+      <div class="card-title">股票开户完整流程</div>
+      <div class="card-desc">九步走完开户，每一步标了最容易卡住的地方；开户前先备齐检查清单。</div>
+    </a>
+  </div>
+
+  <p>选券商之前，建议先看<a href="/brokers/">券商总览</a>的公开事实对照表，再回头谈费率。</p>
+
+  <AdSlot />
+</Layout>

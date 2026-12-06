@@ -1,0 +1,143 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+---
+
+<Layout
+  title="股票佣金计算器：买 10 万元一轮买卖，102 元手续费是怎么算出来的 - 小满"
+  description="输入成交金额和佣金费率，全佣/净佣可切换、免五可开关，算清买入、卖出和一轮买卖的总手续费，还告诉你股价要涨多少才回本。费率口径全部标注出处，附校验算例。"
+>
+  <h1>股票佣金计算器</h1>
+
+  <h2>「买一万块钱股票，手续费到底多少？」</h2>
+  <p>不用再翻着文章自己乘了。先给一个标杆答案：<strong>买 10 万元、再卖 10 万元，佣金全佣万 2.5，一轮买卖总手续费 102 元</strong>——买入 26 元、卖出 76 元。下面这个计算器算的就是这笔账，你把金额和费率换成自己的，结果当场出来。</p>
+
+  <div class="calc-box">
+    <div class="calc-grid">
+      <label>买入金额（元）
+        <input type="number" id="buyAmt" value="100000" min="0" step="any">
+      </label>
+      <label>卖出金额（元）
+        <input type="number" id="sellAmt" value="100000" min="0" step="any">
+      </label>
+      <label>佣金费率（万分之）
+        <input type="number" id="rateWan" value="2.5" min="0" step="any">
+      </label>
+      <label>报价口径
+        <select id="koujing">
+          <option value="quan" selected>全佣（佣金含规费）</option>
+          <option value="jing">净佣（规费另加）</option>
+        </select>
+      </label>
+      <label>品种
+        <select id="pinzhong">
+          <option value="stock" selected>股票</option>
+          <option value="etf">ETF</option>
+        </select>
+      </label>
+      <label class="calc-check">免五（佣金不执行最低 5 元）
+        <input type="checkbox" id="mianwu">
+      </label>
+    </div>
+    <p class="calc-note"><strong>佣金费率的默认值万 2.5 是全行业通用示例默认值，可任意修改；不代表任何一家券商的费率。</strong>各家预设要逐家取到券商公示原文之后才上，公示值没核实之前，宁可让你手填，也不预置传闻数字。</p>
+    <p class="calc-cases">一键加载标准验算：
+      <button type="button" id="caseStock">股票算例（应为一轮 102 元）</button>
+      <button type="button" id="caseEtf">ETF＋净佣算例（应为一轮 58 元）</button>
+    </p>
+    <div class="table-scroll">
+      <table class="calc-table">
+        <thead>
+          <tr><th>项目</th><th>买入侧（元）</th><th>卖出侧（元）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>佣金</td><td id="buyYongjin">25.00</td><td id="sellYongjin">25.00</td></tr>
+          <tr><td>规费（净佣口径才另加）</td><td id="buyGuifei">含在佣金内</td><td id="sellGuifei">含在佣金内</td></tr>
+          <tr><td>过户费</td><td id="buyGuohu">1.00</td><td id="sellGuohu">1.00</td></tr>
+          <tr><td>印花税</td><td>买入不收</td><td id="sellYinhua">50.00</td></tr>
+          <tr class="calc-subtotal"><td>本侧合计</td><td id="buyTotal">26.00</td><td id="sellTotal">76.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-result">一轮总成本：<strong><span id="grandTotal">102.00</span> 元</strong>；按买入金额算，这笔交易涨约 <strong><span id="breakeven">0.102</span>%</strong> 才刚回本。</p>
+    <p class="key-point" id="boundNotes" style="display:none"></p>
+  </div>
+
+  <p>手续费这件事像买菜过秤：菜价（股价）明摆着，但不过秤你永远不知道自己到底付了多少。这个计算器就是那杆秤——下单之前先秤一遍，心里有数了再买。</p>
+
+  <h2>计算口径：固定费率与公式</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>项目</th><th>费率</th><th>方向</th><th>出处</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>经手费（股票）</td><td>万 0.341</td><td>双边</td><td>上交所/深交所收费标准</td></tr>
+        <tr><td>证管费（股票）</td><td>万 0.2</td><td>双边</td><td>同上</td></tr>
+        <tr><td>规费合计（股票）</td><td>万 0.541</td><td>双边</td><td>经手费＋证管费</td></tr>
+        <tr><td>经手费（ETF）</td><td>万 0.4</td><td>双边</td><td>沪深交易所收费标准/基金交易规则（ETF 无证管费，规费只有这一项）</td></tr>
+        <tr><td>过户费</td><td>万 0.1</td><td>双边（仅股票）</td><td>中国结算 2022 年收费调整通知</td></tr>
+        <tr><td>印花税</td><td>万 5</td><td>卖出单边（仅股票）</td><td>财政部、税务总局公告 2023 年第 39 号</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li>买入佣金 ＝ max（买入金额 × 佣金费率，免五关时下限 5 元）；全佣口径下此金额已含规费，净佣口径下另加规费——<strong>规费按品种取：股票万 0.541，ETF 万 0.4</strong>。卖出佣金同理（按卖出金额计）。</li>
+    <li>买入过户费 ＝ 买入金额 × 万 0.1；卖出过户费 ＝ 卖出金额 × 万 0.1（ETF 为 0）。卖出印花税 ＝ 卖出金额 × 万 5（ETF 为 0）。</li>
+    <li>一轮总成本 ＝ 买入（佣金＋规费〔净佣时〕＋过户费）＋卖出（佣金＋规费〔净佣时〕＋过户费＋印花税）。</li>
+    <li><strong>回本涨幅</strong> ＝ 一轮总成本 ÷ 买入金额 × 100%。</li>
+    <li><strong>最低 5 元临界提示</strong>：当单笔金额 × 佣金费率 ＜ 5 元时，结果区会提示本笔实际费率与临界金额（临界金额 ＝ 5 ÷ 佣金费率）。</li>
+  </ul>
+
+  <h2>公开校验算例（数字对不上，这个计算器就不该上线）</h2>
+  <p><strong>算例一（股票）</strong>：买入 100000、卖出 100000、佣金万 2.5、全佣、免五关、品种＝股票。买入佣金 25 元（已含规费，不再另加），买入过户费 1 元，买入侧合计 26 元；卖出佣金 25 元，卖出过户费 1 元，卖出印花税 50 元，卖出侧合计 76 元；<strong>一轮总成本 102 元</strong>，回本涨幅 ≈ 0.102%。临界点校验：万 2.5 时临界金额 ＝ 5 ÷ 0.00025 ＝ 20000 元，与提示文案一致。</p>
+  <p><strong>算例二（ETF＋净佣）</strong>：买入 100000、卖出 100000、佣金万 2.5、净佣、免五关、品种＝ETF。买入佣金 25 元，另加规费只有经手费 100000 × 万 0.4 ＝ 4 元（ETF 没有证管费），无过户费、无印花税，买入侧合计 29 元；卖出侧同为 29 元；<strong>一轮总成本 58 元</strong>，回本涨幅 ≈ 0.058%。上面计算器的「一键加载标准验算」按钮填的就是这两个算例，你可以当场验。</p>
+
+  <h2>为什么先做「全/净佣切换」和「免五开关」</h2>
+  <p>市面上的手续费计算器大多只让你填一个佣金费率，算出来的数和交割单对不上，错就错在这两个地方：口径没分全佣净佣（差万 0.541），小额没算最低 5 元。本站把这两个开关做在明面上，算完你就知道自己的口径是哪种。<a href="/guide/quanyong-jingyong/">全佣和净佣的区别，看这页。</a></p>
+  <p>至于「各家券商默认费率一键带入」：这个功能要等逐家取到券商公示原文之后才上，公示值没核实之前，宁可让你手填，也不预置传闻数字。<a href="/guide/shouxufei-goucheng/">费率构成的完整讲解看这页。</a></p>
+
+  <h2>常见问题</h2>
+  <h3>问：股票手续费怎么算？买一万块钱股票手续费多少？</h3>
+  <p>按万 2.5 全佣、没有免五算：买 1 万元，佣金名义 2.5 元，不足 5 元按 5 元收，加过户费 0.1 元，买入付 5.1 元；将来卖出（按 1 万元计）再付佣金 5 元＋过户费 0.1 元＋印花税 5 元。一轮约 15.2 元。把数字填进上面的计算器，就是你的版本。</p>
+  <h3>问：万 2.5 佣金，买 3000 块钱 ETF 扣了 5 块，为什么？</h3>
+  <p>因为每笔佣金最低 5 元这条规则对证券投资基金同样适用（证监发〔2002〕21 号）：3000 元 × 万 2.5 只有 0.75 元，不足 5 元，按 5 元扣。单笔金额太小，实际费率会被起步价放大——这正是计算器要给你临界金额提示的原因。（补注：若是净佣口径，还要另加经手费，3000 元 × 万 0.4 ＝ 0.12 元。）</p>
+  <h3>问：计算器算出来的和交割单对不上，是哪儿错了？</h3>
+  <p>按顺序查三件事：一、口径选错（全佣/净佣切换一下再算）；二、免五开关和你的实际约定不一致；三、卖出金额和买入金额不同（涨跌之后卖出额变了，印花税和佣金都跟着变）。三件都对上还差钱，拿着交割单找券商客服对质，数字不会骗人。</p>
+
+  <h2>最后讲坑</h2>
+  <p>计算器最大的坑是<strong>拿它算出来的数当成省钱的终点</strong>：算清了只是知道自己付多少，真正的总账还取决于你交易多频繁。一年交易 100 次的人，费率从万 2.5 谈到万 1.5 省下的钱，不如把交易次数砍掉一半。先算清、再少动，是手续费这件事的完整答案。</p>
+
+  <p class="muted">出处：经手费万 0.341、证管费万 0.2——上交所/深交所收费标准；过户费万 0.1 双边——中国结算 2022 年收费调整通知；印花税万 5 卖出单边——财政部、税务总局公告 2023 年第 39 号；每笔佣金不足 5 元按 5 元收取（A 股、证券投资基金）——证监发〔2002〕21 号；ETF 经手费万 0.4、免印花税/过户费/证管费——沪深交易所收费标准/基金交易规则。校验算例为按上述口径的测算，供回归校验。</p>
+
+  <AdSlot />
+  <script src="/js/yongjin-jisuanqi.js" defer></script>
+</Layout>
+
+<style>
+  .calc-box {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+    padding: 16px; margin: 16px 0;
+  }
+  .calc-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .calc-grid label { display: block; font-size: 14px; color: #374151; }
+  .calc-grid input[type="number"], .calc-grid select {
+    display: block; width: 100%; margin-top: 4px; padding: 8px;
+    font-size: 16px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff;
+  }
+  .calc-grid .calc-check { display: flex; align-items: center; gap: 8px; padding-top: 22px; }
+  .calc-grid .calc-check input { width: 18px; height: 18px; }
+  .calc-note { font-size: 14px; color: #4b5563; margin-top: 12px; }
+  .calc-cases { font-size: 14px; }
+  .calc-cases button {
+    font-size: 14px; padding: 6px 10px; margin-left: 6px;
+    border: 1px solid #1668b4; color: #1668b4; background: #fff;
+    border-radius: 6px; cursor: pointer;
+  }
+  .calc-cases button:hover { background: #eef6ff; }
+  .calc-table td:nth-child(2), .calc-table td:nth-child(3) { text-align: right; }
+  .calc-subtotal td { font-weight: 700; background: #f9fafb; }
+  .calc-result { font-size: 17px; }
+</style>
