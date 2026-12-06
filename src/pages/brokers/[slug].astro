@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+
+// 券商介绍页模板：由 src/content/brokers/<拼音>.md 内容文件驱动生成。
+export async function getStaticPaths() {
+  const brokers = await getCollection('brokers');
+  return brokers.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+---
+
+<Layout title={d.title} description={d.description}>
+  <h1>{d.name}</h1>
+  <p class="lede">{d.tagline}</p>
+
+  <div class="fact-card">
+    <dl>
+      {d.facts.map((f) => (
+        <Fragment>
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  </div>
+
+  <h2>特色三点</h2>
+  {d.features.map((f, i) => (
+    <Fragment>
+      <h3>{i + 1}. {f.heading}</h3>
+      <p>{f.body}</p>
+    </Fragment>
+  ))}
+
+  <h2>短板一句</h2>
+  <p>{d.weakness}</p>
+
+  <h2>适合人群</h2>
+  <ul>
+    {d.audience.map((a) => <li set:html={a} />)}
+  </ul>
+
+  <h2>开户实务</h2>
+  <ol>
+    {d.practical.map((p) => <li set:html={p} />)}
+  </ol>
+
+  <h2>常见问题</h2>
+  {d.faq.map((item) => (
+    <Fragment>
+      <h3>{item.q}</h3>
+      <p set:html={item.a} />
+    </Fragment>
+  ))}
+
+  <AdSlot />
+
+  <p class="muted">本页为独立介绍页面，与所介绍券商无隶属关系；数据来自公开资料与年报披露，具体业务规则以券商官方公示为准。</p>
+</Layout>

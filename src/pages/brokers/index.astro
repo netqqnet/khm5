@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+// 券商总览：自动收录 src/content/brokers/ 下全部内容文件，加一家自动出现。
+const brokers = (await getCollection('brokers')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<Layout
+  title="券商介绍 - 小满"
+  description="一家一家讲清券商：硬事实、特色、短板、适合谁，不抄官网文案。"
+>
+  <h1>券商介绍</h1>
+  <p class="lede">每家券商一页：硬事实、特色、短板、适合谁，不抄官网文案。</p>
+
+  <div class="cards">
+    {brokers.map((b) => (
+      <a class="card" href={`/brokers/${b.id}/`}>
+        <div class="card-title">{b.data.name}</div>
+        <div class="card-desc">{b.data.tagline}</div>
+      </a>
+    ))}
+  </div>
+</Layout>
