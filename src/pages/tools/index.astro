@@ -1,0 +1,31 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+---
+
+<Layout
+  title="工具：佣金计算器与软件介绍 - 小满"
+  description="小满工具栏目分两组：计算器（佣金计算器，能自己动手算清手续费）与软件（交易软件的介绍与使用教程，同花顺已上线，其余陆续补）。"
+>
+  <h1>工具</h1>
+  <p class="lede">能帮你把账户用明白的东西都放这里，分两组：计算器，自己动手算；软件，介绍与教程，讲清它们和开户、费率的关系。</p>
+
+  <h2>计算器</h2>
+  <div class="cards">
+    <a class="card" href="/tools/yongjin-jisuanqi/">
+      <div class="card-title">佣金计算器</div>
+      <div class="card-desc">填金额和费率，全佣/净佣可切换、免五可开关，当场算清一轮买卖的总手续费和回本涨幅。</div>
+    </a>
+  </div>
+
+  <h2>软件</h2>
+  <div class="cards">
+    <a class="card" href="/tools/tonghuashun/">
+      <div class="card-title">同花顺</div>
+      <div class="card-desc">同花顺是行情交易软件，不是券商：本身不开户、不收佣金，在同花顺里开的户实际开在合作券商，费率由落点券商决定。</div>
+    </a>
+  </div>
+  <p class="muted">软件组陆续补充：通达信、券商自家 App、量化工具的介绍与简明教程，按框架逐个上线。</p>
+
+  <AdSlot />
+</Layout>

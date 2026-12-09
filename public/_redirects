@@ -1,0 +1,19 @@
+# 2026-12-09 结构批：栏目迁移，旧址永久跳转新址（301! 强制，优先于旧文件残留）
+/guide /faq/ 301!
+/guide/ /faq/ 301!
+/guide/mianwu /faq/mianwu/ 301!
+/guide/mianwu/ /faq/mianwu/ 301!
+/guide/quanyong-jingyong /faq/quanyong-jingyong/ 301!
+/guide/quanyong-jingyong/ /faq/quanyong-jingyong/ 301!
+/guide/shouxufei-goucheng /faq/shouxufei-goucheng/ 301!
+/guide/shouxufei-goucheng/ /faq/shouxufei-goucheng/ 301!
+/guide/yinhuashui-guohufei /faq/yinhuashui-guohufei/ 301!
+/guide/yinhuashui-guohufei/ /faq/yinhuashui-guohufei/ 301!
+/guide/kaihu-liucheng /faq/kaihu-liucheng/ 301!
+/guide/kaihu-liucheng/ /faq/kaihu-liucheng/ 301!
+/guide/guozhai-nihuigou /blog/guozhai-nihuigou/ 301!
+/guide/guozhai-nihuigou/ /blog/guozhai-nihuigou/ 301!
+/software /tools/ 301!
+/software/ /tools/ 301!
+/software/tonghuashun /tools/tonghuashun/ 301!
+/software/tonghuashun/ /tools/tonghuashun/ 301!

@@ -1,0 +1,21 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+---
+
+<Layout
+  title="博客 - 小满"
+  description="小满博客：单篇讲清一件事——概念杂谈、热点解读与经验类文章，按时间倒序排列。体系化的基础教程在「新手入门」栏目。"
+>
+  <h1>博客</h1>
+  <p class="lede">单篇讲清一件事的地方：概念杂谈、热点解读、经验类文章，按时间倒序。成体系的基础课不在这里，在<a href="/learn/">新手入门</a>。</p>
+
+  <div class="cards">
+    <a class="card" href="/blog/guozhai-nihuigou/">
+      <div class="card-title">国债逆回购是什么？把闲钱按天「租」出去，租金先谈好</div>
+      <div class="card-desc">2026-12-09 · 沪深代码怎么选、1000 元怎么起投、收益按实际占款天数怎么算、周四买 1 天期为什么计 3 天息，以及最容易踩的四个坑。</div>
+    </a>
+  </div>
+
+  <AdSlot />
+</Layout>

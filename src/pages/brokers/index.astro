@@ -7,6 +7,19 @@ import Layout from '../../layouts/Layout.astro';
 const brokers = (await getCollection('brokers')).sort(
   (a, b) => a.data.order - b.data.order
 );
+
+// 按分类评级分组：评级取自各家事实卡的「分类评级」一项（值以 AA/A/B/C 级开头）。
+const gradeOf = (b) => {
+  const v = b.data.facts.find((f) => f.label === '分类评级')?.value ?? '';
+  if (v.startsWith('AA')) return 'AA 级';
+  if (v.startsWith('A')) return 'A 级';
+  if (v.startsWith('B')) return 'B 级';
+  if (v.startsWith('C')) return 'C 级';
+  return '其他';
+};
+const gradeGroups = ['AA 级', 'A 级', 'B 级', 'C 级', '其他']
+  .map((grade) => ({ grade, items: brokers.filter((b) => gradeOf(b) === grade) }))
+  .filter((g) => g.items.length > 0);
 ---
 
 <Layout
@@ -29,33 +42,38 @@ const brokers = (await getCollection('brokers')).sort(
   <p>评级高低不直接等于「开户体验好」，它反映的是这家公司的合规与风险管理水平——相当于档口的卫生评级：不保证菜最好吃，但后厨出问题的概率低。本站每家券商介绍页的事实卡里都标了评级和口径，你可以对照着看。（上市券商的全名单在<a href="/listed-brokers/">名单页</a>。）</p>
 
   <h2>券商介绍一览</h2>
-  <p class="lede">每家券商一页：硬事实、特色、短板、适合谁，不抄官网文案。</p>
-  <div class="cards" id="brokers-list">
-    {brokers.map((b) => (
-      <a class="card" href={`/brokers/${b.id}/`}>
-        <div class="card-title">{b.data.name}</div>
-        <div class="card-desc">{b.data.tagline}</div>
-      </a>
-    ))}
-  </div>
+  <p class="lede">每家券商一页：硬事实、特色、短板、适合谁，不抄官网文案。下面按分类评级分组（评级年份与来源标在各家事实卡里）。</p>
+  {gradeGroups.map((g, i) => (
+    <>
+      <h3>{g.grade}</h3>
+      <div class="cards" id={i === 0 ? 'brokers-list' : undefined}>
+        {g.items.map((b) => (
+          <a class="card" href={`/brokers/${b.id}/`}>
+            <div class="card-title">{b.data.name}</div>
+            <div class="card-desc">{b.data.tagline}</div>
+          </a>
+        ))}
+      </div>
+    </>
+  ))}
 
   <h2>佣金呢？为什么这张表不比谁家佣金低</h2>
   <p>因为公开渠道能核对的佣金，只有各家公示的默认费率；而真正落到每个人头上的费率，和资金量、交易频率、开户渠道都有关系，拿公示价排个「最低榜」就是耍流氓。</p>
   <p>能给你的硬数据是行业平均水平：<strong>2025 年行业平均净佣金率约万分之 1.78，2026 年上半年约万分之 1.71</strong>（中国证券业协会公布的行业数据口径，税后、不含席位租赁）。拿这个数当尺子：你的佣金明显高于它，说明有谈的余地；低于它，别再被「还能更低」的广告牵着换户。</p>
-  <p>至于全佣、净佣这些报价口径里的名堂，比费率高低更容易踩坑，<a href="/guide/quanyong-jingyong/">先看懂再谈</a>。</p>
+  <p>至于全佣、净佣这些报价口径里的名堂，比费率高低更容易踩坑，<a href="/faq/quanyong-jingyong/">先看懂再谈</a>。</p>
 
   <h2>按人群分流：你属于哪一种</h2>
   <ul>
     <li><strong>资金量大、要线下网点办事</strong>：优先看规模靠前、网点密的头部券商，<a href="#brokers-list">介绍页</a>里看「营业部数量」一项。</li>
     <li><strong>主要在手机上交易，看重 App 体验</strong>：看各家 App 的月活与口碑数据，<a href="#brokers-list">介绍页</a>的事实卡里有出处。</li>
-    <li><strong>主要买 ETF、做场内基金</strong>：看场内品种的费率口径与最低收费的执行方式，<a href="/guide/shouxufei-goucheng/">先把费用构成看明白</a>。</li>
+    <li><strong>主要买 ETF、做场内基金</strong>：看场内品种的费率口径与最低收费的执行方式，<a href="/faq/shouxufei-goucheng/">先把费用构成看明白</a>。</li>
     <li><strong>想做量化、要用 QMT/PTrade</strong>：看<a href="#brokers-list">介绍页</a>里的量化支持一项，不是每家都给个人客户开。</li>
   </ul>
   <p>每家券商的介绍页都是同一个骨架：一句话定位、硬事实卡、特色、短板、适合谁不适合谁，看完再决定，比听十个推荐都强。</p>
 
   <h2>常见问题</h2>
   <h3>问：新手开户，手续费低的证券公司有哪些？</h3>
-  <p>先纠正问法：对新手来说，一年交易额没多少，佣金差万分之一，一年也就差几十块钱；App 好不好用、客服找不找得到人，影响大得多。先按上面的分流选出 2–3 家，再比费率不迟。<a href="/guide/shouxufei-goucheng/">费率怎么比，看构成页。</a></p>
+  <p>先纠正问法：对新手来说，一年交易额没多少，佣金差万分之一，一年也就差几十块钱；App 好不好用、客服找不找得到人，影响大得多。先按上面的分流选出 2–3 家，再比费率不迟。<a href="/faq/shouxufei-goucheng/">费率怎么比，看构成页。</a></p>
   <h3>问：华泰证券 App 怎么下载？</h3>
   <p>不要在搜索引擎里随手点下载链接，应用市场里山寨 App 不少。正确做法：进本站<a href="/brokers/huatai/">华泰证券介绍页</a>，「官网与 App 下载」区块放的是核验过的官网与官方应用链接。</p>
   <h3>问：银河证券开户 App 叫什么？我想开个户炒股。</h3>
@@ -64,7 +82,7 @@ const brokers = (await getCollection('brokers')).sort(
   <p>没有这个因果。上市只是融资渠道，评级和规模才是更直接的参考。想看上市券商全名单的，<a href="/listed-brokers/">看名单页</a>。</p>
 
   <h2>最后讲坑</h2>
-  <p>选券商最常见的坑，不是选错了哪家，而是<strong>冲着一个没核实的费率数字去开户</strong>：广告里写的费率不写全佣还是净佣、不写有没有最低 5 元、不写 ETF 和股票是不是一个价。开户前把这三件事问清、开户后翻一次交割单核对，你就已经避开了八成人的坑。<a href="/guide/kaihu-liucheng/">开户的具体步骤，看流程页。</a></p>
+  <p>选券商最常见的坑，不是选错了哪家，而是<strong>冲着一个没核实的费率数字去开户</strong>：广告里写的费率不写全佣还是净佣、不写有没有最低 5 元、不写 ETF 和股票是不是一个价。开户前把这三件事问清、开户后翻一次交割单核对，你就已经避开了八成人的坑。<a href="/faq/kaihu-liucheng/">开户的具体步骤，看流程页。</a></p>
 
   <p class="muted">出处：150 家证券公司、2025 年总营收 5411.71 亿元、净利润 2194.39 亿元、总资产 14.83 万亿元——中国证券业协会《2025 年度证券公司经营数据》（2026-03-27 发布）；2026 年分类评价分布——财联社 2026-07-24 报道；中信证券 2025 年营收 748.54 亿元、归母净利 300.76 亿元居首，占比 13.8% 为自行测算；行业平均净佣金率 2025 年 1.78‱、2026 年上半年 1.71‱——中国证券业协会行业统计（税后、不含席位租赁）。</p>
 </Layout>
