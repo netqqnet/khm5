@@ -96,22 +96,23 @@ const featured = FEATURED_SLUGS.map((slug) => brokers.find((b) => b.id === slug)
   <div class="broker-search">
     <label for="broker-q">按名称找券商</label>
     <input id="broker-q" type="search" placeholder="输入券商名称，如：中信、华泰、银河…" autocomplete="off" />
+    <p class="muted" id="broker-count" role="status" hidden></p>
     <p class="muted" id="broker-none" hidden>没有找到名称里带这个词的券商，换个关键词试试。</p>
   </div>
 
   {featured.length > 0 && (
-    <Fragment>
+    <div class="featured-block">
       <h2>先看这几家</h2>
       <p>本站编辑精选的阅读入口：规模靠前的头部券商，与沿革故事最有代表性的几家。不是推荐榜，选谁开户还要往下看分组和你自己的用法。</p>
       <div class="cards">
         {featured.map((b) => (
-          <a class="card" href={`/brokers/${b.id}/`}>
+          <a class="card" href={`/brokers/${b.id}/`} data-name={b.data.name}>
             <div class="card-title">{b.data.name} <span class="grade-badge">{GRADE_LABEL[gradeKeyOf(b)]}</span></div>
             <div class="card-desc">{hookOf(b)}</div>
           </a>
         ))}
       </div>
-    </Fragment>
+    </div>
   )}
 
   {/* 合并史专题横条：/brokers/mergers/ 本次未建，专题页上线时在此加横条入口。 */}
@@ -184,8 +185,11 @@ const featured = FEATURED_SLUGS.map((slug) => brokers.find((b) => b.id === slug)
   <script>
     const q = document.getElementById('broker-q');
     const rows = Array.from(document.querySelectorAll('.broker-row'));
+    const cards = Array.from(document.querySelectorAll('.featured-block .card'));
+    const featuredBlock = document.querySelector('.featured-block');
     const groups = Array.from(document.querySelectorAll('.grade-group'));
     const none = document.getElementById('broker-none');
+    const count = document.getElementById('broker-count');
     q?.addEventListener('input', () => {
       const v = q.value.trim();
       let visible = 0;
@@ -194,6 +198,14 @@ const featured = FEATURED_SLUGS.map((slug) => brokers.find((b) => b.id === slug)
         r.style.display = show ? '' : 'none';
         if (show) visible++;
       });
+      // 精选卡是同一批券商的另一个入口，与索引行同步过滤；整组无匹配时连标题一起隐藏。
+      let cardVisible = 0;
+      cards.forEach((c) => {
+        const show = !v || (c.dataset.name ?? '').includes(v);
+        c.style.display = show ? '' : 'none';
+        if (show) cardVisible++;
+      });
+      if (featuredBlock) featuredBlock.style.display = v && cardVisible === 0 ? 'none' : '';
       groups.forEach((g) => {
         const any = Array.from(g.querySelectorAll('.broker-row')).some(
           (r) => r.style.display !== 'none'
@@ -201,6 +213,11 @@ const featured = FEATURED_SLUGS.map((slug) => brokers.find((b) => b.id === slug)
         g.style.display = any ? '' : 'none';
       });
       if (none) none.hidden = visible !== 0;
+      // 计数按索引行计（每家只出现一次）；无输入时不显示。
+      if (count) {
+        count.hidden = !v;
+        count.textContent = v ? `找到 ${visible} 家` : '';
+      }
     });
   </script>
 </Layout>
