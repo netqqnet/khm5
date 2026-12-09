@@ -91,7 +91,49 @@ th { background: #f3f4f6; font-weight: 600; }
 }
 .site-footer p { margin: 4px 0; }
 
+/* 券商总览：搜索框与评级徽标 */
+.broker-search { margin: 16px 0 8px; }
+.broker-search label { display: block; font-weight: 600; margin-bottom: 6px; }
+.broker-search input {
+  width: 100%; max-width: 480px; padding: 10px 12px; font-size: 16px;
+  border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: #1f2430;
+}
+.grade-badge {
+  display: inline-block; font-size: 12px; font-weight: 600; color: #0f4c81;
+  background: #eef6ff; border: 1px solid #bcd8f5; border-radius: 999px;
+  padding: 0 8px; vertical-align: 2px; white-space: nowrap;
+}
+.grade-count { color: #6b7280; font-weight: 400; font-size: 15px; }
+
+/* 券商总览：分组索引行 */
+.broker-rows { margin: 8px 0 16px; border-top: 1px solid #e5e7eb; }
+.broker-row {
+  display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline;
+  padding: 10px 4px; border-bottom: 1px solid #e5e7eb; color: #1f2430;
+}
+.broker-row:hover { text-decoration: none; background: #f8fafc; }
+.br-name { font-weight: 700; font-size: 16px; min-width: 128px; }
+.br-meta { color: #6b7280; font-size: 13px; }
+.br-hook { flex-basis: 100%; color: #4b5563; font-size: 14px; }
+
+/* 券商详情：沿革时间线 */
+.timeline { list-style: none; padding-left: 0; margin: 12px 0; }
+.timeline li {
+  display: flex; gap: 12px; padding: 7px 0 7px 14px;
+  border-left: 2px solid #e5e7eb;
+}
+.tl-year { font-weight: 700; color: #0f4c81; min-width: 68px; flex-shrink: 0; }
+.tl-badge {
+  display: inline-block; font-size: 12px; font-weight: 600; color: #92580a;
+  background: #fff8e6; border: 1px solid #f0d48a; border-radius: 999px;
+  padding: 0 7px; margin-left: 8px; vertical-align: 1px; white-space: nowrap;
+}
+
 @media (max-width: 480px) {
   h1 { font-size: 22px; }
   .fact-card dl { grid-template-columns: 84px 1fr; }
+  /* 券商索引行移动端压缩：只留名称 + 钩子（评级看组头） */
+  .br-meta { display: none; }
+  .br-name { min-width: 0; }
+  .tl-year { min-width: 52px; }
 }

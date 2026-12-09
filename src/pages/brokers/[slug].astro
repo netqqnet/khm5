@@ -31,6 +31,34 @@ const d = entry.data;
     </dl>
   </div>
 
+  {d.history.length > 0 && (
+    <Fragment>
+      <h2>沿革</h2>
+      <ul class="timeline">
+        {d.history.map((h) => {
+          const isMerger = /合并|吸收|重组|收购|并购/.test(h.event);
+          return (
+            <li>
+              <span class="tl-year">{h.year}</span>
+              <span class="tl-event">
+                {h.event}
+                {isMerger && <span class="tl-badge">合并重组</span>}
+                {h.source && <span class="muted">（出处：{h.source}）</span>}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </Fragment>
+  )}
+
+  {d.merger_note && (
+    <Fragment>
+      <h2>合并重组专述</h2>
+      <p>{d.merger_note}</p>
+    </Fragment>
+  )}
+
   <h2>官网与 App 下载</h2>
   <ul>
     <li>官网：<a href={d.website} target="_blank" rel="noopener nofollow">{d.website}</a></li>
@@ -67,6 +95,28 @@ const d = entry.data;
   ))}
 
   <AdSlot />
+
+  {d.sources.length > 0 && (
+    <Fragment>
+      <h2>数据出处</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>数据项</th><th>出处</th><th>时点</th></tr>
+          </thead>
+          <tbody>
+            {d.sources.map((s) => (
+              <tr>
+                <td>{s.item}</td>
+                <td>{s.source}</td>
+                <td>{s.asof ?? ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Fragment>
+  )}
 
   <p class="muted">本页为独立介绍页面，与所介绍券商无隶属关系；数据来自公开资料与年报披露，具体业务规则以券商官方公示为准。</p>
 </Layout>

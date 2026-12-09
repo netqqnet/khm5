@@ -25,6 +25,24 @@ const brokers = defineCollection({
     audience: z.array(z.string()), // 适合人群（可含站内链接 HTML）
     practical: z.array(z.string()), // 开户实务（有序列表，可含站内链接 HTML）
     faq: z.array(z.object({ q: z.string(), a: z.string() })), // FAQ（答案可含站内链接 HTML）
+    // —— 模板 v2 新增（纯加法，旧页不填也可构建）——
+    history: z.array(
+      z.object({
+        year: z.string(), // '1995' 或 '2015-01'，只写年份粒度，不编造具体日期
+        event: z.string(), // 一句事件：成立/更名/合并/上市/收购，只写可核实史实
+        source: z.string().optional(), // 该条出处
+        hook: z.boolean().optional(), // true = 总览页沿革钩子取此条
+      })
+    ).default([]), // 沿革时间线：每家 4–8 条封顶，只收主体级事件
+    merger_note: z.string().optional(), // 合并重组专述段：有重大合并史才填，不填则详情页不渲染
+    sources: z.array(
+      z.object({
+        item: z.string(), // 对应事实，如 '2025 年营收'
+        source: z.string(), // 出处，如 '中信证券 2025 年年度报告'
+        asof: z.string().optional(), // 数据时点，如 '2025-12-31'
+      })
+    ).default([]), // 结构化数据出处，详情页底部统一渲染
+    net_assets: z.number().optional(), // 净资产（亿元），总览页组内排序用
   }),
 });
 

@@ -3,33 +3,144 @@ import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 
 // 券商总览：自动收录 src/content/brokers/ 下全部内容文件，加一家自动出现。
-// 正文为总览导语、读表说明与按人群分流（定稿文案），卡片列表由集合自动生成。
-const brokers = (await getCollection('brokers')).sort(
-  (a, b) => a.data.order - b.data.order
-);
+// 结构（《券商栏目首页安排 v1》）：页首说明+口径标注 → 名称搜索 → 精选区 →
+// 按评级分组索引 → 上市券商名单节 → 既有定稿导读（规模/评级/佣金/分流/FAQ/讲坑）→ 页脚数据说明。
+const brokers = await getCollection('brokers');
 
-// 按分类评级分组：评级取自各家事实卡的「分类评级」一项（值以 AA/A/B/C 级开头）。
-const gradeOf = (b) => {
-  const v = b.data.facts.find((f) => f.label === '分类评级')?.value ?? '';
-  if (v.startsWith('AA')) return 'AA 级';
-  if (v.startsWith('A')) return 'A 级';
-  if (v.startsWith('B')) return 'B 级';
-  if (v.startsWith('C')) return 'C 级';
-  return '其他';
+// 「成立与上市」一项是成立年、总部、上市标记与沿革钩子的共同来源（内容文件统一口径）。
+const introOf = (b) =>
+  b.data.facts.find((f) => f.label === '成立与上市')?.value ?? b.data.facts[0]?.value ?? '';
+const foundedOf = (b) => introOf(b).match(/(\d{4})\s*年/)?.[1] ?? '';
+const hqOf = (b) => {
+  const v = introOf(b);
+  return (
+    v.match(/总部(?:在|位于)?\s*([一-龥]{2,4}?)(?=[；，。、的（）\s]|$)/)?.[1] ??
+    v.match(/成立于([一-龥]{2,4}?)(?=[；，。、的（）\s]|$)/)?.[1] ??
+    ''
+  );
 };
-const gradeGroups = ['AA 级', 'A 级', 'B 级', 'C 级', '其他']
-  .map((grade) => ({ grade, items: brokers.filter((b) => gradeOf(b) === grade) }))
-  .filter((g) => g.items.length > 0);
+const listedOf = (b) => {
+  const v = introOf(b);
+  const a = /上交所|深交所|北交所|\d{6}/.test(v);
+  const h = /港交所|香港联交所/.test(v);
+  if (a && h) return 'A+H 上市';
+  if (a) return 'A 股上市';
+  if (h) return 'H 股上市';
+  return '';
+};
+
+// 分类评级：取自各家事实卡「分类评级」一项的开头（AA/A/BBB/BB/B/CCC/CC/C）。
+const gradeKeyOf = (b) => {
+  const v = b.data.facts.find((f) => f.label === '分类评级')?.value ?? '';
+  return v.match(/^(AA|A|BBB|BB|B|CCC|CC|C)/)?.[1] ?? '其他';
+};
+const GRADE_ORDER = ['AA', 'A', 'BBB', 'BB', 'B', 'CCC', 'CC', 'C', '其他'];
+const GRADE_LABEL = {
+  AA: 'AA 级', A: 'A 级', BBB: 'BBB 级', BB: 'BB 级', B: 'B 级',
+  CCC: 'CCC 级', CC: 'CC 级', C: 'C 级', 其他: '其他',
+};
+const GRADE_NOTE = {
+  AA: 'A 类里的最高档。2026 年参评 106 家里只有 14 家，约一成。',
+  A: 'A 类，合规与风险管理能力在行业里处于较好水平。',
+  BBB: 'B 类里较高的一档，整体经营与风险管理稳健。',
+  BB: 'B 类，风险管理能力处于行业中等水平。',
+  B: 'B 类里较低的一档。',
+  CCC: 'C 类，风险管理能力相对较弱，看这几家时要多留意公开的负面信息。',
+  CC: 'C 类，风险管理能力相对较弱，看这几家时要多留意公开的负面信息。',
+  C: 'C 类，风险管理能力相对较弱，看这几家时要多留意公开的负面信息。',
+  其他: '暂无公开可核对的分类评级记录，或评级未在事实卡中标注。',
+};
+// 组内排序：净资产（net_assets）降序，无值排后，同值按名称。
+const gradeGroups = GRADE_ORDER.map((grade) => ({
+  grade,
+  items: brokers
+    .filter((b) => gradeKeyOf(b) === grade)
+    .sort(
+      (x, y) =>
+        (y.data.net_assets ?? -1) - (x.data.net_assets ?? -1) ||
+        x.data.name.localeCompare(y.data.name, 'zh')
+    ),
+})).filter((g) => g.items.length > 0);
+
+// 沿革钩子：history 中 hook 标记的一条；没有则取「成立与上市」事实的首句；再没有留空。
+const hookOf = (b) => {
+  const marked = b.data.history.find((h) => h.hook);
+  if (marked) return marked.event;
+  const v = introOf(b);
+  return v ? v.split(/[；。]/)[0] : '';
+};
+
+// 精选区：固定名单（头部 + 沿革故事最有代表性的几家），只渲染已上线的内容文件。
+const FEATURED_SLUGS = [
+  'zhongxin',
+  'huatai',
+  'guotai-haitong',
+  'shenwan-hongyuan',
+  'guolian-minsheng',
+  'dongfang-caifu',
+];
+const featured = FEATURED_SLUGS.map((slug) => brokers.find((b) => b.id === slug)).filter(Boolean);
 ---
 
 <Layout
   title="证券公司哪家好？150 家券商，先看这张公开事实对照表 - 小满"
   description="全国 150 家证券公司，开户到底选哪家？小满把各家年报里的营收、净利、客户数和分类评级按同一口径摆在一起，不写形容词排名，只给可核对的公开事实，再按人群帮你分流到对的券商。"
 >
-  <h1>「哪家证券公司好？」——先别听推荐，先看这张表</h1>
+  <h1>券商总览</h1>
+  <p class="lede">「哪家证券公司好？」——先别听推荐，先看这张表。</p>
   <p>有人在问答平台上问：「股票开户哪家证券公司好？」底下几十个回答，一人一个说法，谁也说服不了谁。</p>
-  <p>先给答案：<strong>没有对所有人都好的券商，只有对你这种用法更合适的券商。</strong> 与其听推荐，不如先看事实——全国一共 150 家证券公司（中国证券业协会《2025 年度证券公司经营数据》，2026 年 3 月发布），2025 年全行业营业收入 5411.71 亿元、净利润 2194.39 亿元，总资产 14.83 万亿元。这张总览表做的事，就是把每家券商年报里能核对的数字，按同一个口径摆到一起。</p>
+  <p>先给答案：<strong>没有对所有人都好的券商，只有对你这种用法更合适的券商。</strong> 与其听推荐，不如先看事实——全国一共 150 家证券公司（中国证券业协会《2025 年度证券公司经营数据》，2026 年 3 月发布），2025 年全行业营业收入 5411.71 亿元、净利润 2194.39 亿元，总资产 14.83 万亿元。这张总览表做的事，就是把每家券商年报里能核对的数字，按同一个口径摆到一起。本站按集团合并口径收录券商，每家一页：硬事实卡加沿革，只写可公开核实的内容。</p>
   <p>打个比方：这就像去一条有 150 家档口的批发市场买东西。只看哪家吆喝得响没用，得看三样：摊子有多大（规模）、工商评级怎么样（分类评价）、卖的东西对不对你的路子（业务特色）。下面就按这三样看。</p>
+  <p class="muted">口径标注：分类评级为 2026 年证券公司分类评价结果（据财联社 2026 年 7 月公布的名单）；规模数字为各家 2025 年年报口径；本页更新于 2026 年 12 月。</p>
+
+  <div class="broker-search">
+    <label for="broker-q">按名称找券商</label>
+    <input id="broker-q" type="search" placeholder="输入券商名称，如：中信、华泰、银河…" autocomplete="off" />
+    <p class="muted" id="broker-none" hidden>没有找到名称里带这个词的券商，换个关键词试试。</p>
+  </div>
+
+  {featured.length > 0 && (
+    <Fragment>
+      <h2>先看这几家</h2>
+      <p>本站编辑精选的阅读入口：规模靠前的头部券商，与沿革故事最有代表性的几家。不是推荐榜，选谁开户还要往下看分组和你自己的用法。</p>
+      <div class="cards">
+        {featured.map((b) => (
+          <a class="card" href={`/brokers/${b.id}/`}>
+            <div class="card-title">{b.data.name} <span class="grade-badge">{GRADE_LABEL[gradeKeyOf(b)]}</span></div>
+            <div class="card-desc">{hookOf(b)}</div>
+          </a>
+        ))}
+      </div>
+    </Fragment>
+  )}
+
+  {/* 合并史专题横条：/brokers/mergers/ 本次未建，专题页上线时在此加横条入口。 */}
+
+  <h2 id="brokers-list">券商一览（按分类评级分组）</h2>
+  <p class="lede">每家券商一页：硬事实、沿革、特色、短板、适合谁，不抄官网文案。评级年份与来源标在各家事实卡里。</p>
+  {gradeGroups.map((g) => (
+    <section class="grade-group" id={g.grade === '其他' ? 'grade-other' : g.grade.toLowerCase()}>
+      <h3>{GRADE_LABEL[g.grade]}<span class="grade-count">（{g.items.length} 家）</span></h3>
+      <p class="muted">{GRADE_NOTE[g.grade]}</p>
+      <div class="broker-rows">
+        {g.items.map((b) => (
+          <a class="broker-row" href={`/brokers/${b.id}/`} data-name={b.data.name}>
+            <span class="br-name">{b.data.name}</span>
+            <span class="br-meta">
+              {[foundedOf(b) && `${foundedOf(b)} 年成立`, hqOf(b) && `总部 ${hqOf(b)}`, listedOf(b)]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+            <span class="br-hook">{hookOf(b)}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <h2>上市券商名单</h2>
+  <p>想先从上市公司里挑的：A 股上市券商共 43 家，其中 A+H 两地上市 13 家。本站把这 43 家逐家清点成一份名单，含上市板块与股票代码，与上面按评级的分组是同一批券商的另一种看法。</p>
+  <p><a href="/listed-brokers/">看上市券商完整名单 →</a></p>
 
   <h2>先看规模：行业里每收 100 元，第一名拿走近 14 元</h2>
   <p>150 家听起来很多，但钱高度集中在头部。</p>
@@ -40,22 +151,6 @@ const gradeGroups = ['AA 级', 'A 级', 'B 级', 'C 级', '其他']
   <p>证监会每年对券商做一次分类评价，结果分 A、B、C 三大类，A 类里最高的是 AA 级。</p>
   <p>按 2026 年的评价结果（据财联社 2026 年 7 月报道）：参评 106 家，A 类 53 家（其中 AA 级 14 家）、B 类 42 家、C 类 11 家。也就是说，能进 A 类的不到一半，AA 级更是只有一成多。</p>
   <p>评级高低不直接等于「开户体验好」，它反映的是这家公司的合规与风险管理水平——相当于档口的卫生评级：不保证菜最好吃，但后厨出问题的概率低。本站每家券商介绍页的事实卡里都标了评级和口径，你可以对照着看。（上市券商的全名单在<a href="/listed-brokers/">名单页</a>。）</p>
-
-  <h2>券商介绍一览</h2>
-  <p class="lede">每家券商一页：硬事实、特色、短板、适合谁，不抄官网文案。下面按分类评级分组（评级年份与来源标在各家事实卡里）。</p>
-  {gradeGroups.map((g, i) => (
-    <>
-      <h3>{g.grade}</h3>
-      <div class="cards" id={i === 0 ? 'brokers-list' : undefined}>
-        {g.items.map((b) => (
-          <a class="card" href={`/brokers/${b.id}/`}>
-            <div class="card-title">{b.data.name}</div>
-            <div class="card-desc">{b.data.tagline}</div>
-          </a>
-        ))}
-      </div>
-    </>
-  ))}
 
   <h2>佣金呢？为什么这张表不比谁家佣金低</h2>
   <p>因为公开渠道能核对的佣金，只有各家公示的默认费率；而真正落到每个人头上的费率，和资金量、交易频率、开户渠道都有关系，拿公示价排个「最低榜」就是耍流氓。</p>
@@ -84,5 +179,28 @@ const gradeGroups = ['AA 级', 'A 级', 'B 级', 'C 级', '其他']
   <h2>最后讲坑</h2>
   <p>选券商最常见的坑，不是选错了哪家，而是<strong>冲着一个没核实的费率数字去开户</strong>：广告里写的费率不写全佣还是净佣、不写有没有最低 5 元、不写 ETF 和股票是不是一个价。开户前把这三件事问清、开户后翻一次交割单核对，你就已经避开了八成人的坑。<a href="/faq/kaihu-liucheng/">开户的具体步骤，看流程页。</a></p>
 
-  <p class="muted">出处：150 家证券公司、2025 年总营收 5411.71 亿元、净利润 2194.39 亿元、总资产 14.83 万亿元——中国证券业协会《2025 年度证券公司经营数据》（2026-03-27 发布）；2026 年分类评价分布——财联社 2026-07-24 报道；中信证券 2025 年营收 748.54 亿元、归母净利 300.76 亿元居首，占比 13.8% 为自行测算；行业平均净佣金率 2025 年 1.78‱、2026 年上半年 1.71‱——中国证券业协会行业统计（税后、不含席位租赁）。</p>
+  <p class="muted">数据来源与更新说明：150 家证券公司、2025 年总营收 5411.71 亿元、净利润 2194.39 亿元、总资产 14.83 万亿元——中国证券业协会《2025 年度证券公司经营数据》（2026-03-27 发布）；2026 年分类评价分布——财联社 2026-07-24 报道；中信证券 2025 年营收 748.54 亿元、归母净利 300.76 亿元居首，占比 13.8% 为自行测算；行业平均净佣金率 2025 年 1.78‱、2026 年上半年 1.71‱——中国证券业协会行业统计（税后、不含席位租赁）。更新节奏：分类评级每年随分类评价结果刷新，规模数据随各家年报更新，沿革只收录可公开核实的事件（成立、更名、合并、上市、重大收购）。费率与开户流程类问题见<a href="/faq/">开户常见问题</a>，软件与工具见<a href="/tools/">工具</a>。</p>
+
+  <script>
+    const q = document.getElementById('broker-q');
+    const rows = Array.from(document.querySelectorAll('.broker-row'));
+    const groups = Array.from(document.querySelectorAll('.grade-group'));
+    const none = document.getElementById('broker-none');
+    q?.addEventListener('input', () => {
+      const v = q.value.trim();
+      let visible = 0;
+      rows.forEach((r) => {
+        const show = !v || (r.dataset.name ?? '').includes(v);
+        r.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      groups.forEach((g) => {
+        const any = Array.from(g.querySelectorAll('.broker-row')).some(
+          (r) => r.style.display !== 'none'
+        );
+        g.style.display = any ? '' : 'none';
+      });
+      if (none) none.hidden = visible !== 0;
+    });
+  </script>
 </Layout>
