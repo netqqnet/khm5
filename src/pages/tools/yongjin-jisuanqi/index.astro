@@ -39,7 +39,7 @@ import AdSlot from '../../../components/AdSlot.astro';
         <input type="checkbox" id="mianwu">
       </label>
     </div>
-    <p class="calc-note"><strong>佣金费率的默认值万 2.5 是全行业通用示例默认值，可任意修改；不代表任何一家券商的费率。</strong>各家预设要逐家取到券商公示原文之后才上，公示值没核实之前，宁可让你手填，也不预置传闻数字。</p>
+    <p class="calc-note"><strong>佣金费率的默认值万 2.5 是全行业通用示例默认值，可任意修改；不代表任何一家券商的费率。</strong>本站不预置任何一家券商的费率：各家的公示费率不好确认，用传闻数字预置只会把账算错，宁可让你按自己签约的费率手填。</p>
     <p class="calc-cases">一键加载标准验算：
       <button type="button" id="caseStock">股票算例（应为一轮 102 元）</button>
       <button type="button" id="caseEtf">ETF＋净佣算例（应为一轮 58 元）</button>
@@ -94,7 +94,7 @@ import AdSlot from '../../../components/AdSlot.astro';
 
   <h2>为什么先做「全/净佣切换」和「免五开关」</h2>
   <p>市面上的手续费计算器大多只让你填一个佣金费率，算出来的数和交割单对不上，错就错在这两个地方：口径没分全佣净佣（差万 0.541），小额没算最低 5 元。本站把这两个开关做在明面上，算完你就知道自己的口径是哪种。<a href="/faq/quanyong-jingyong/">全佣和净佣的区别，看这页。</a></p>
-  <p>至于「各家券商默认费率一键带入」：这个功能要等逐家取到券商公示原文之后才上，公示值没核实之前，宁可让你手填，也不预置传闻数字。<a href="/faq/shouxufei-goucheng/">费率构成的完整讲解看这页。</a></p>
+  <p>至于「各家券商默认费率一键带入」：各家公示费率口径不一、又时有调整，带入的数字和你实际签约的对不上，反而误事，所以本站不做这个功能。手填你自己的费率，算出来的才是你的账。<a href="/faq/shouxufei-goucheng/">费率构成的完整讲解看这页。</a></p>
 
   <h2>常见问题</h2>
   <h3>问：股票手续费怎么算？买一万块钱股票手续费多少？</h3>
