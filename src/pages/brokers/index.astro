@@ -118,7 +118,7 @@ const featured = FEATURED_SLUGS.map((slug) => brokers.find((b) => b.id === slug)
   {/* 合并史专题横条：/brokers/mergers/ 本次未建，专题页上线时在此加横条入口。 */}
 
   <h2 id="brokers-list">券商一览（按分类评级分组）</h2>
-  <p class="lede">全国百余家券商，每家都有自己的来历与打法。这里把每家的基本情况、发展沿革、业务特色与短板摆在一起，评级标明年份与来源，帮你判断哪家更适合你。</p>
+  <p class="lede">全国百余家券商，每家都有自己的来历与打法。这里把每家的基本情况、发展沿革、业务特色与短板摆在一起，帮你判断哪家更适合你。</p>
   {gradeGroups.map((g) => (
     <section class="grade-group" id={g.grade === '其他' ? 'grade-other' : g.grade.toLowerCase()}>
       <h3>{GRADE_LABEL[g.grade]}<span class="grade-count">（{g.items.length} 家）</span></h3>
