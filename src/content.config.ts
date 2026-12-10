@@ -7,11 +7,12 @@ const brokers = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/brokers' }),
   schema: z.object({
     name: z.string(), // 券商全名（介绍页只写公开事实，费率只谈公开口径）
+    aliases: z.array(z.string()).default([]), // 搜索别名：俗称（如东财）与拼音首字母（如 hb），总览页搜索用
     title: z.string(), // 页面 <title>
     description: z.string(), // meta description
     order: z.number().default(99), // 总览页排序
     tagline: z.string(), // 一句话定位
-    website: z.string().url(), // 官网地址
+    website: z.string().url().optional(), // 官网地址（未证实的域名不填，详情页不渲染官网行）
     app_name: z.string(), // 官方 App 名称
     app_ios: z.string().url(), // iOS 下载链接（App Store）
     app_android: z.string().url(), // Android 官方下载链接（官网下载入口）
