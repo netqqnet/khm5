@@ -8,6 +8,9 @@ interface Props {
 }
 
 const { title, description, noindex = false } = Astro.props;
+// 自引用 canonical：绝对地址 = 站点主域 + 当前路径（尾斜杠与站内 URL 口径一致），
+// 统一告诉搜索引擎主域版本是正本，消除 www/主域双份 serving 的重复收录。
+const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!DOCTYPE html>
@@ -17,6 +20,7 @@ const { title, description, noindex = false } = Astro.props;
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
