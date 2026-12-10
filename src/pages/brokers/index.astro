@@ -96,11 +96,11 @@ const featured = FEATURED_SLUGS.map((slug) => brokers.find((b) => b.id === slug)
 ---
 
 <Layout
-  title="证券公司哪家好？150 家券商，先看这张公开事实对照表 - 小满"
-  description="全国 150 家证券公司，开户到底选哪家？这里把各家的营收、净利、客户数和分类评级摆在一起对照，数字来自年报等公开资料，帮你看清每家券商的家底，再挑适合自己的。"
+  title={`证券公司哪家好？${brokers.length} 家券商的公开事实对照表 - 小满`}
+  description={`开户到底选哪家？这里把 ${brokers.length} 家券商的营收、净利、客户数和分类评级摆在一起对照，数字来自年报等公开资料，帮你看清每家券商的家底，再挑适合自己的。`}
 >
   <h1>券商总览</h1>
-  <p class="lede">全国百余家券商，每家单独一页：基本情况、发展沿革、业务特色与短板，数字来自年报等公开资料。</p>
+  <p class="lede">已收录 {brokers.length} 家券商，每家单独一页：基本情况、发展沿革、业务特色与短板，数字来自年报等公开资料。</p>
   <p class="muted">口径标注：分类评级为 2026 年证券公司分类评价结果（据财联社 2026 年 7 月公布的名单；逐家未见公开披露的如实标注）；规模数字为各家 2025 年年报口径；本页更新于 2026 年 12 月。这里按集团合并口径收录券商，同一集团只算一家。</p>
 
   <div class="broker-search">
@@ -246,10 +246,13 @@ const featured = FEATURED_SLUGS.map((slug) => brokers.find((b) => b.id === slug)
       });
       if (featuredBlock) featuredBlock.style.display = v && cardVisible === 0 ? 'none' : '';
       document.querySelectorAll('.letter-group, .grade-group').forEach((g) => {
-        const any = Array.from(g.querySelectorAll('.broker-row')).some(
+        const shown = Array.from(g.querySelectorAll('.broker-row')).filter(
           (r) => r.style.display !== 'none'
-        );
-        g.style.display = any ? '' : 'none';
+        ).length;
+        g.style.display = shown > 0 ? '' : 'none';
+        // 分组标题家数随过滤更新；清空搜索时全部行恢复显示，家数自然还原。
+        const badge = g.querySelector('.grade-count');
+        if (badge) badge.textContent = `（${shown} 家）`;
       });
       if (none) none.hidden = visible !== 0;
       if (count) {
